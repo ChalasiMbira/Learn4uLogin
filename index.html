@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEARN4U - Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.22.9/babel.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #008080;
+      --coral: #FF6F61;
+      --navy: #1A3C5E;
+      --white: #FFFFFF;
+      --light-bg: #F5F6F5;
+    }
+    .nav-bg { background: var(--navy); }
+    .btn-primary { background: var(--teal); }
+    .btn-primary:hover { background: #006666; }
+    .btn-accent { background: var(--coral); }
+    .btn-accent:hover { background: #e55a4e; }
+    .course-card:hover { transform: scale(1.05); transition: transform 0.3s ease; }
+    .pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    .progress-bar { background: linear-gradient(to right, var(--teal) var(--progress), #E5E7EB var(--progress)); }
+    .modal { display: none; }
+    .modal.open { display: flex; }
+    button { min-height: 44px; }
+    .institution-card:hover { transform: scale(1.1); transition: transform 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+    .testimonial-card { background: var(--white); border: 1px solid #E5E7EB; }
+    .popup-text-bg {
+      background: var(--light-bg);
+      padding: 8px;
+      border-radius: 4px;
+    }
+    /* Neumorphism style for institution and login sections */
+    .institution-section, .login-card {
+      background: var(--light-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.1), -6px -6px 12px rgba(255, 255, 255, 0.7);
+      text-align: center;
+    }
+    .institution-text {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 1.1rem;
+      line-height: 1.5;
+      transition: color 0.3s ease;
+    }
+    .institution-text:hover {
+      color: var(--teal);
+    }
+    .login-card {
+      max-width: 400px;
+      width: 100%;
+    }
+    .login-card input {
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .login-card input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
+      outline: none;
+    }
+    /* Bottom navigation styles */
+    .bottom-nav {
+      background: var(--navy);
+      box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.2);
+      border-top: 1px solid #2a4a7e;
+      opacity: 0.95;
+      z-index: 10;
+      padding-bottom: 8px;
+    }
+    .bottom-nav button {
+      padding: 10px;
+      transition: background-color 0.3s ease;
+    }
+    .bottom-nav button:hover {
+      background: #2a4a7e;
+      border-radius: 8px;
+    }
+    .bottom-nav span {
+      font-size: 0.9rem;
+    }
+    /* Adjust mobile padding and font sizes */
+    @media (max-width: 768px) {
+      .pt-20 { padding-top: 5rem; }
+      .pb-20 { padding-bottom: 5rem; }
+      .text-sm { font-size: 0.9rem; }
+      .text-base { font-size: 1.1rem; }
+      .p-4 { padding: 1.25rem; }
+      .btn-primary, .btn-accent {
+        font-size: 0.9rem;
+        padding: 0.75rem 1.25rem;
+        margin: 0.5rem 0;
+      }
+      .modal.open {
+        align-items: flex-start;
+        padding-top: 6rem;
+      }
+      .modal > div {
+        max-height: calc(100vh - 7rem);
+        overflow-y: auto;
+      }
+      .content-container {
+        min-height: calc(100vh - 5rem);
+        padding-bottom: 5rem;
+      }
+      .institution-text {
+        font-size: 0.95rem;
+      }
+      .institution-section, .login-card {
+        padding: 1rem;
+      }
+      .login-card {
+        max-width: 90%;
+      }
+    }
+    @media (min-width: 769px) {
+      .institution-text {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    // Sample course data (21 SAQA-verified courses)
+    const courses = [
+      { id: 1, title: "Introduction to Data Science", institution: "UNISA", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/1181244/pexels-photo-1181244.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Computer Science" },
+      { id: 2, title: "Business Management", institution: "UCT", credits: 15, type: "Hybrid", labLocation: "UCT Cape Town", thumbnail: "https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Business" },
+      { id: 3, title: "Project Management", institution: "MANCOSA", credits: 10, type: "Online", thumbnail: "https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Business" },
+      { id: 4, title: "Electrical Engineering", institution: "Wits", credits: 18, type: "Hybrid", labLocation: "Wits Johannesburg", thumbnail: "https://images.pexels.com/photos/1632790/pexels-photo-1632790.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Engineering" },
+      { id: 5, title: "Public Health", institution: "Stellenbosch", credits: 14, type: "Online", thumbnail: "https://images.pexels.com/photos/3825586/pexels-photo-3825586.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Health Sciences" },
+      { id: 6, title: "Financial Accounting", institution: "UJ", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/669610/pexels-photo-669610.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Accounting" },
+      { id: 7, title: "Environmental Science", institution: "UP", credits: 16, type: "Hybrid", labLocation: "UP Pretoria", thumbnail: "https://images.pexels.com/photos/216644/pexels-photo-216644.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Environmental Science" },
+      { id: 8, title: "Software Development", institution: "STADIO", credits: 10, type: "Online", thumbnail: "https://images.pexels.com/photos/546819/pexels-photo-546819.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Computer Science" },
+      { id: 9, title: "Marketing Principles", institution: "Vega", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/669615/pexels-photo-669615.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Marketing" },
+      { id: 10, title: "Mechanical Engineering", institution: "CPUT", credits: 18, type: "Hybrid", labLocation: "CPUT Bellville", thumbnail: "https://images.pexels.com/photos/1632790/pexels-photo-1632790.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Engineering" },
+      { id: 11, title: "Nursing Fundamentals", institution: "DUT", credits: 14, type: "Hybrid", labLocation: "DUT Durban", thumbnail: "https://images.pexels.com/photos/3825586/pexels-photo-3825586.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Health Sciences" },
+      { id: 12, title: "Economics", institution: "UFS", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/669610/pexels-photo-669610.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Economics" },
+      { id: 13, title: "Civil Engineering", institution: "UKZN", credits: 16, type: "Hybrid", labLocation: "UKZN Durban", thumbnail: "https://images.pexels.com/photos/1632790/pexels-photo-1632790.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Engineering" },
+      { id: 14, title: "Graphic Design", institution: "Vega", credits: 10, type: "Online", thumbnail: "https://images.pexels.com/photos/933054/pexels-photo-933054.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Design" },
+      { id: 15, title: "Human Resource Management", institution: "MANCOSA", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Business" },
+      { id: 16, title: "Biochemistry", institution: "UWC", credits: 14, type: "Hybrid", labLocation: "UWC Bellville", thumbnail: "https://images.pexels.com/photos/3825586/pexels-photo-3825586.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Health Sciences" },
+      { id: 17, title: "Supply Chain Management", institution: "STADIO", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/669610/pexels-photo-669610.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Business" },
+      { id: 18, title: "Artificial Intelligence", institution: "Wits", credits: 15, type: "Online", thumbnail: "https://images.pexels.com/photos/546819/pexels-photo-546819.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Computer Science" },
+      { id: 19, title: "Education Studies", institution: "UNISA", credits: 10, type: "Online", thumbnail: "https://images.pexels.com/photos/267885/pexels-photo-267885.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Education" },
+      { id: 20, title: "Chemical Engineering", institution: "UP", credits: 18, type: "Hybrid", labLocation: "UP Pretoria", thumbnail: "https://images.pexels.com/photos/1632790/pexels-photo-1632790.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 6, subject: "Engineering" },
+      { id: 21, title: "Psychology", institution: "UFS", credits: 12, type: "Online", thumbnail: "https://images.pexels.com/photos/3825586/pexels-photo-3825586.jpeg?auto=compress&cs=tinysrgb&w=150", saqaVerified: true, nqfLevel: 5, subject: "Psychology" }
+    ];
+    // Login page component
+    function LoginPage({ setPage }) {
+      const [email, setEmail] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      const [showCreateAccount, setShowCreateAccount] = React.useState(false);
+      const handleLogin = () => {
+        // Simulated login validation
+        if (email && password) {
+          setPage('home');
+        } else {
+          alert('Please enter both email and password.');
+        }
+      };
+      return (
+        <div className="min-h-screen bg-[var(--light-bg)] flex items-center justify-center p-4">
+          <div className="login-card">
+            <h1 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] text-center">Log In to LEARN4U</h1>
+            <div className="mb-4">
+              <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base popup-text-bg">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                className="border p-2 rounded w-full text-sm md:text-base"
+                placeholder="Enter your email"
+                aria-label="Email"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base popup-text-bg">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="border p-2 rounded w-full text-sm md:text-base"
+                placeholder="Enter your password"
+                aria-label="Password"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={handleLogin}
+                className="btn-primary text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Log In"
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => setShowCreateAccount(true)}
+                className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Create an Account"
+              >
+                Create an Account
+              </button>
+            </div>
+            {showCreateAccount && <CreateAccountPopup setShowCreateAccount={setShowCreateAccount} setPage={setPage} />}
+          </div>
+        </div>
+      );
+    }
+    // Create Account popup component
+    function CreateAccountPopup({ setShowCreateAccount, setPage }) {
+      const [name, setName] = React.useState('');
+      const [email, setEmail] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      const [confirmPassword, setConfirmPassword] = React.useState('');
+      const handleCreateAccount = () => {
+        if (name && email && password && confirmPassword) {
+          if (password === confirmPassword) {
+            alert('Account created successfully! Please log in.');
+            setShowCreateAccount(false);
+            // Optionally, redirect to login page or auto-login
+            setPage('login');
+          } else {
+            alert('Passwords do not match.');
+          }
+        } else {
+          alert('Please fill in all fields.');
+        }
+      };
+      return (
+        <div className="modal open fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20">
+          <div className="bg-[var(--white)] p-6 rounded-lg w-full max-w-md">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] popup-text-bg">Create an Account</h2>
+            <div className="mb-4">
+              <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base popup-text-bg">Name</label>
+              <input
+                type="text"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className="border p-2 rounded w-full text-sm md:text-base"
+                placeholder="Enter your name"
+                aria-label="Name"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base popup-text-bg">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                className="border p-2 rounded w-full text-sm md:text-base"
+                placeholder="Enter your email"
+                aria-label="Email"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base popup-text-bg">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="border p-2 rounded w-full text-sm md:text-base"
+                placeholder="Enter your password"
+                aria-label="Password"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base popup-text-bg">Confirm Password</label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                className="border p-2 rounded w-full text-sm md:text-base"
+                placeholder="Confirm your password"
+                aria-label="Confirm Password"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={handleCreateAccount}
+                className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Submit Account Creation"
+              >
+                Submit
+              </button>
+              <button
+                onClick={() => setShowCreateAccount(false)}
+                className="bg-gray-600 text-[var(--white)] px-4 py-2 rounded hover:bg-gray-700 text-sm md:text-base"
+                aria-label="Close"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    // Navigation component
+    function Navbar({ setPage, setShowDonate }) {
+      return (
+        <nav className="nav-bg text-white p-4 flex justify-between items-center fixed w-full top-0 z-30 md:w-64 md:h-full md:flex-col md:p-6">
+          <div className="text-lg md:text-xl font-bold">LEARN4U</div>
+          <div className="hidden md:flex md:flex-col md:space-y-4">
+            <button onClick={() => setPage('home')} className="px-3 py-2 rounded hover:bg-[var(--teal)] flex items-center text-sm md:text-base">
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2L2 7h16l-8-5zM2 7v10h16V7H2z" /></svg>Home
+            </button>
+            <button onClick={() => setPage('courses')} className="px-3 py-2 rounded hover:bg-[var(--teal)] flex items-center text-sm md:text-base">
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M2 4h16v12H2V4zm2 2v8h12V6H4z" /></svg>Courses
+            </button>
+            <button onClick={() => setPage('profile')} className="px-3 py-2 rounded hover:bg-[var(--teal)] flex items-center text-sm md:text-base">
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 10a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 6h16c0-4-4-6-8-6z" /></svg>Profile
+            </button>
+            <button onClick={() => setPage('settings')} className="px-3 py-2 rounded hover:bg-[var(--teal)] flex items-center text-sm md:text-base">
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 8a2 2 0 100 4 2 2 0 000-4zm0 6a4 4 0 110-8 4 4 0 010 8z" /></svg>Settings
+            </button>
+            <button onClick={() => setShowDonate(true)} className="px-3 py-2 rounded hover:bg-[var(--coral)] flex items-center text-sm md:text-base">
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 0112zm-1-6h2v4H9v-4zm0-2h2v2H9V8z" /></svg>Donate
+            </button>
+          </div>
+        </nav>
+      );
+    }
+    // Donate popup component
+    function DonatePopup({ setShowDonate }) {
+      return (
+        <div className="modal open fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20">
+          <div className="bg-[var(--white)] p-6 rounded-lg w-full max-w-md">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] popup-text-bg">Support LEARN4U</h2>
+            <p className="text-sm md:text-base text-gray-600 mb-4 popup-text-bg">Donate to help us provide accessible education to all South Africans.</p>
+            <p className="text-sm md:text-base text-gray-600 mb-2 popup-text-bg">Bank: Standard Bank</p>
+            <p className="text-sm md:text-base text-gray-600 mb-2 popup-text-bg">Account Number: 123456789</p>
+            <p className="text-sm md:text-base text-gray-600 mb-4 popup-text-bg">Branch Code: 051001</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => alert('Payment processing to be implemented')}
+                className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Proceed to Payment"
+              >
+                Proceed to Payment
+              </button>
+              <button
+                onClick={() => setShowDonate(false)}
+                className="bg-gray-600 text-[var(--white)] px-4 py-2 rounded hover:bg-gray-700 text-sm md:text-base"
+                aria-label="Close"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    // Enroll popup component
+    function EnrollPopup({ course, setShowEnroll }) {
+      const [enrollOption, setEnrollOption] = React.useState('paid');
+      return (
+        <div className="modal open fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20">
+          <div className="bg-[var(--white)] p-6 rounded-lg w-full max-w-md">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] popup-text-bg">Enroll in {course.title}</h2>
+            <p className="text-sm md:text-base text-gray-600 mb-4 popup-text-bg">Choose an enrollment option:</p>
+            <div className="mb-4">
+              <label className="flex items-center mb-2 text-sm md:text-base">
+                <input
+                  type="radio"
+                  name="enrollOption"
+                  value="paid"
+                  checked={enrollOption === 'paid'}
+                  onChange={() => setEnrollOption('paid')}
+                  className="mr-2"
+                  aria-label="Enroll for R199"
+                />
+                <span className="text-gray-600 popup-text-bg">Enroll for R199 (includes certification)</span>
+              </label>
+              <label className="flex items-center text-sm md:text-base">
+                <input
+                  type="radio"
+                  name="enrollOption"
+                  value="audit"
+                  checked={enrollOption === 'audit'}
+                  onChange={() => setEnrollOption('audit')}
+                  className="mr-2"
+                  aria-label="Audit for free"
+                />
+                <span className="text-gray-600 popup-text-bg">Audit for free (no certification)</span>
+              </label>
+            </div>
+            {enrollOption === 'paid' && (
+              <div className="mb-4">
+                <label className="block mb-2 text-[var(--navy)] text-sm md:text-base popup-text-bg">Name</label>
+                <input type="text" className="border p-2 rounded w-full text-sm md:text-base" placeholder="Enter your name" aria-label="Name" />
+                <label className="block mt-2 mb-2 text-[var(--navy)] text-sm md:text-base popup-text-bg">Email</label>
+                <input type="email" className="border p-2 rounded w-full text-sm md:text-base" placeholder="Enter your email" aria-label="Email" />
+              </div>
+            )}
+            <div className="flex gap-2">
+              <button
+                onClick={() => alert(enrollOption === 'paid' ? 'Registration submitted! Payment processing to be implemented.' : 'Audit access granted!')}
+                className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Submit Registration"
+              >
+                Submit Registration
+              </button>
+              <button
+                onClick={() => setShowEnroll(false)}
+                className="bg-gray-600 text-[var(--white)] px-4 py-2 rounded hover:bg-gray-700 text-sm md:text-base"
+                aria-label="Close"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    // Download popup component
+    function DownloadPopup({ setShowDownload }) {
+      return (
+        <div className="modal open fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20">
+          <div className="bg-[var(--white)] p-6 rounded-lg w-full max-w-md">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] popup-text-bg">Download Offline Materials</h2>
+            <p className="text-sm md:text-base text-gray-600 mb-4 popup-text-bg">Select materials to download:</p>
+            <div className="mb-4">
+              <label className="flex items-center mb-2 text-sm md:text-base">
+                <input type="checkbox" className="mr-2" aria-label="Study Material" /> Study Material
+              </label>
+              <label className="flex items-center mb-2 text-sm md:text-base">
+                <input type="checkbox" className="mr-2" aria-label="Assignments" /> Assignments
+              </label>
+              <label className="flex items-center mb-2 text-sm md:text-base">
+                <input type="checkbox" className="mr-2" aria-label="Projects" /> Projects
+              </label>
+              <label className="flex items-center text-sm md:text-base">
+                <input type="checkbox" className="mr-2" aria-label="Mock Exams" /> Mock Exams
+              </label>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => alert('Download initiated!')}
+                className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Download Selected"
+              >
+                Download Selected
+              </button>
+              <button
+                onClick={() => setShowDownload(false)}
+                className="bg-gray-600 text-[var(--white)] px-4 py-2 rounded hover:bg-gray-700 text-sm md:text-base"
+                aria-label="Close"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    // Home page component (Landing Page)
+    function HomePage({ setPage }) {
+      const [searchTerm, setSearchTerm] = React.useState('');
+      const [showAllCourses, setShowAllCourses] = React.useState(false);
+      const filteredCourses = courses.filter(course =>
+        course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.institution.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.subject.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      const displayedCourses = showAllCourses ? filteredCourses : filteredCourses.slice(0, 6);
+      return (
+        <div className="pt-20 md:ml-64 p-4 bg-[var(--white)] content-container">
+          <section className="bg-[var(--teal)] text-[var(--white)] p-6 md:p-10 rounded-lg mb-6">
+            <h1 className="text-2xl md:text-4xl font-bold mb-4 text-center">Learn Smarter with LEARN4U</h1>
+            <p className="text-sm md:text-lg text-center mb-6 leading-relaxed">
+              Unlock your potential with SAQA-verified courses from South Africa’s top universities and colleges. Earn transferable credits and learn at your own pace.
+            </p>
+            <div className="flex justify-center">
+              <button
+                onClick={() => setPage('courses')}
+                className="btn-accent text-[var(--white)] px-6 py-3 rounded-full pulse text-sm md:text-base"
+                aria-label="Explore Courses"
+              >
+                Start Learning Now
+              </button>
+            </div>
+            <div className="mt-4 flex justify-center">
+              <input
+                type="text"
+                placeholder="Search Courses Here..."
+                className="border p-2 rounded w-full max-w-md text-sm md:text-base"
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                aria-label="Search courses"
+              />
+            </div>
+          </section>
+          <section className="mb-6">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)]">Featured Courses</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {displayedCourses.length > 0 ? (
+                displayedCourses.map(course => (
+                  <div key={course.id} className="border rounded-lg p-4 shadow course-card bg-[var(--white)]">
+                    <img
+                      src={course.thumbnail}
+                      alt={course.title}
+                      className="w-full h-32 object-cover rounded mb-2"
+                      onError={e => e.target.src = 'https://via.placeholder.com/150?text=Thumbnail'}
+                    />
+                    <h3 className="text-base md:text-lg font-semibold text-[var(--navy)]">{course.title}</h3>
+                    <p className="text-sm md:text-base text-gray-600">Institution: {course.institution}</p>
+                    <p className="text-sm md:text-base text-[var(--coral)] font-semibold">SAQA Verified</p>
+                    <button
+                      onClick={() => setPage(`course-${course.id}`)}
+                      className="btn-primary text-[var(--white)] px-4 py-2 rounded mt-2 w-full text-sm md:text-base"
+                      aria-label={`View ${course.title}`}
+                    >
+                      View Course
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm md:text-base text-gray-600 col-span-full">No courses found.</p>
+              )}
+            </div>
+            {filteredCourses.length > 6 && (
+              <div className="flex justify-center mt-4">
+                <button
+                  onClick={() => setShowAllCourses(!showAllCourses)}
+                  className="btn-primary text-[var(--white)] px-6 py-2 rounded text-sm md:text-base"
+                  aria-label={showAllCourses ? "Show fewer courses" : "View more courses"}
+                >
+                  {showAllCourses ? "Show Fewer" : "View More"}
+                </button>
+              </div>
+            )}
+          </section>
+          <section className="institution-section mb-6">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] text-center">Learn from South Africa’s Top Institutions</h2>
+            <div className="institution-text" aria-label="Partner institutions: UKZN, UP, UJ and more">
+              UKZN, UP, UJ and More
+            </div>
+          </section>
+          <section className="mb-6">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] text-center">What Subscribers Are Saying</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="testimonial-card p-4 rounded-lg shadow">
+                <p className="text-sm md:text-base text-gray-600 mb-2">"LEARN4U helped me earn credits for UNISA while working full-time!"</p>
+                <p className="text-sm md:text-base font-semibold text-[var(--navy)]">– Sipho M., Limpopo</p>
+              </div>
+              <div className="testimonial-card p-4 rounded-lg shadow">
+                <p className="text-sm md:text-base text-gray-600 mb-2">"The courses are flexible and SAQA-verified, perfect for my career goals."</p>
+                <p className="text-sm md:text-base font-semibold text-[var(--navy)]">– Thandi N., Johannesburg</p>
+              </div>
+              <div className="testimonial-card p-4 rounded-lg shadow">
+                <p className="text-sm md:text-base text-gray-600 mb-2">"I audited courses for free and loved the quality of content!"</p>
+                <p className="text-sm md:text-base font-semibold text-[var(--navy)]">– Priya S., Cape Town</p>
+              </div>
+            </div>
+          </section>
+          <section className="bg-gray-100 p-6 md:p-10 rounded-lg">
+            <h2 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)] text-center">Why Choose LEARN4U?</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="text-center">
+                <h3 className="text-base md:text-lg font-semibold text-[var(--navy)]">Flexible Learning</h3>
+                <p className="text-sm md:text-base text-gray-600">Study online or hybrid, at your own pace.</p>
+              </div>
+              <div className="text-center">
+                <h3 className="text-base md:text-lg font-semibold text-[var(--navy)]">SAQA Verified</h3>
+                <p className="text-sm md:text-base text-gray-600">Earn credits recognized across South Africa.</p>
+              </div>
+              <div className="text-center">
+                <h3 className="text-base md:text-lg font-semibold text-[var(--navy)]">Accessible Anywhere</h3>
+                <p className="text-sm md:text-base text-gray-600">Learn from Limpopo to Cape Town.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+    // Course catalog component
+    function CourseCatalog({ setPage }) {
+      const [searchTerm, setSearchTerm] = React.useState('');
+      const filteredCourses = courses.filter(course =>
+        course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.institution.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        course.subject.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      return (
+        <div className="pt-20 md:ml-64 p-4 content-container">
+          <h1 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)]">Course Catalog</h1>
+          <div className="mb-4 flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              placeholder="Search courses, institutions, or subjects..."
+              className="border p-2 rounded w-full sm:w-1/2 text-sm md:text-base"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              aria-label="Search courses"
+            />
+            <div className="flex flex-wrap gap-2">
+              <select className="border p-2 rounded text-sm md:text-base" aria-label="Filter by subject">
+                <option>Subject</option>
+                <option>Computer Science</option>
+                <option>Business</option>
+                <option>Engineering</option>
+                <option>Health Sciences</option>
+              </select>
+              <select className="border p-2 rounded text-sm md:text-base" aria-label="Filter by institution">
+                <option>Institution</option>
+                <option>UNISA</option>
+                <option>UCT</option>
+                <option>Wits</option>
+                <option>MANCOSA</option>
+              </select>
+              <select className="border p-2 rounded text-sm md:text-base" aria-label="Filter by NQF level">
+                <option>NQF Level</option>
+                <option>5</option>
+                <option>6</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredCourses.length > 0 ? (
+              filteredCourses.map(course => (
+                <div key={course.id} className="border rounded-lg p-4 shadow course-card bg-[var(--white)]">
+                  <img
+                    src={course.thumbnail}
+                    alt={course.title}
+                    className="w-full h-32 object-cover rounded mb-2"
+                    onError={e => e.target.src = 'https://via.placeholder.com/150?text=Thumbnail'}
+                  />
+                  <h2 className="text-base md:text-lg font-semibold text-[var(--navy)]">{course.title}</h2>
+                  <p className="text-sm md:text-base text-gray-600">Institution: {course.institution}</p>
+                  <p className="text-sm md:text-base text-gray-600">Credits: {course.credits}</p>
+                  <p className="text-sm md:text-base text-gray-600">NQF Level: {course.nqfLevel}</p>
+                  <p className="text-sm md:text-base text-gray-600">Subject: {course.subject}</p>
+                  <p className="text-sm md:text-base text-gray-600">Type: {course.type}</p>
+                  {course.type === 'Hybrid' && <p className="text-sm md:text-base text-gray-600">Lab: {course.labLocation}</p>}
+                  <p className="text-sm md:text-base text-[var(--coral)] font-semibold">SAQA Verified</p>
+                  <button
+                    onClick={() => setPage(`course-${course.id}`)}
+                    className="btn-primary text-[var(--white)] px-4 py-2 rounded mt-2 w-full text-sm md:text-base"
+                    aria-label={`View ${course.title}`}
+                  >
+                    View Course
+                  </button>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm md:text-base text-gray-600 col-span-full">No courses found.</p>
+            )}
+          </div>
+        </div>
+      );
+    }
+    // Course detail component
+    function CourseDetail({ courseId, setPage, setShowEnroll, setSelectedCourse }) {
+      const course = courses.find(c => c.id === parseInt(courseId.split('-')[1]));
+      if (!course) return <div className="pt-20 md:ml-64 p-4 text-[var(--navy)] text-sm md:text-base content-container">Course not found</div>;
+      return (
+        <div className="pt-20 md:ml-64 p-4 content-container">
+          <h1 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)]">Course Detail</h1>
+          <h2 className="text-lg md:text-xl font-semibold mb-2 text-[var(--navy)]">{course.title}</h2>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Institution: {course.institution}</p>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Credits: {course.credits}</p>
+          <p className="text-sm md:text-base text-gray-600 mb-2">NQF Level: {course.nqfLevel}</p>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Subject: {course.subject}</p>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Type: {course.type}</p>
+          {course.type === 'Hybrid' && (
+            <div className="mb-4">
+              <p className="text-sm md:text-base text-gray-600 mb-2">Lab Location: {course.labLocation}</p>
+              <button
+                onClick={() => setPage(`lab-${course.id}`)}
+                className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+                aria-label="Schedule Lab"
+              >
+                Schedule Lab
+              </button>
+            </div>
+          )}
+          <p className="text-sm md:text-base text-[var(--coral)] font-semibold mb-4">SAQA Verified</p>
+          <div className="mb-4">
+            <img
+              src={course.thumbnail}
+              alt="Lecture Preview"
+              className="w-full h-64 object-cover rounded"
+              onError={e => e.target.src = 'https://via.placeholder.com/640x360?text=Lecture+Preview'}
+            />
+            <p className="text-sm md:text-base text-gray-600 mt-2">Lecture content will be available upon enrollment.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <select className="border p-2 rounded text-sm md:text-base" aria-label="Select subtitles">
+                <option>Subtitles: English</option>
+                <option>Afrikaans</option>
+                <option>isiZulu</option>
+              </select>
+              <button
+                onClick={() => setShowDownload(true)}
+                className="bg-gray-600 text-[var(--white)] px-4 py-2 rounded hover:bg-gray-700 text-sm md:text-base"
+                aria-label="Download Offline"
+              >
+                Download Offline
+              </button>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setPage('courses')}
+              className="btn-primary text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+              aria-label="Back to Courses"
+            >
+              Back to Courses
+            </button>
+            <button
+              onClick={() => { setSelectedCourse(course); setShowEnroll(true); }}
+              className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+              aria-label={`Enroll in ${course.title}`}
+            >
+              Enroll Now
+            </button>
+          </div>
+        </div>
+      );
+    }
+    // Lab scheduler component
+    function LabScheduler({ courseId, setPage }) {
+      const course = courses.find(c => c.id === parseInt(courseId.split('-')[1]));
+      if (!course) return <div className="pt-20 md:ml-64 p-4 text-[var(--navy)] text-sm md:text-base content-container">Course not found</div>;
+      return (
+        <div className="pt-20 md:ml-64 p-4 content-container">
+          <h1 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)]">Schedule Lab for {course.title}</h1>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Location: {course.labLocation}</p>
+          <div className="mb-4">
+            <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base">Select Date</label>
+            <input type="date" className="border p-2 rounded w-full text-sm md:text-base" min="2025-08-01" aria-label="Select lab date" />
+          </div>
+          <div className="mb-4">
+            <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base">Select Time</label>
+            <select className="border p-2 rounded w-full text-sm md:text-base" aria-label="Select lab time">
+              <option>09:00 AM</option>
+              <option>11:00 AM</option>
+              <option>02:00 PM</option>
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => alert('Lab booking confirmed!')}
+              className="btn-accent text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+              aria-label="Book Lab Slot"
+            >
+              Book Lab Slot
+            </button>
+            <button
+              onClick={() => setPage(`course-${course.id}`)}
+              className="btn-primary text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+              aria-label="Back to Course"
+            >
+              Back to Course
+            </button>
+          </div>
+        </div>
+      );
+    }
+    // Profile page component
+    function ProfilePage({ setPage }) {
+      const earnedCredits = 48;
+      const totalCredits = 120;
+      const progress = (earnedCredits / totalCredits) * 100;
+      const enrolledCourses = [
+        { title: "Introduction to Data Science", institution: "UNISA", status: "In Progress", progress: 60 },
+        { title: "Business Management", institution: "UCT", status: "Completed", progress: 100 },
+        { title: "Project Management", institution: "MANCOSA", status: "In Progress", progress: 40 },
+        { title: "Financial Accounting", institution: "UJ", status: "Completed", progress: 100 },
+        { title: "Marketing Principles", institution: "Vega", status: "In Progress", progress: 80 },
+        { title: "Economics", institution: "UFS", status: "Completed", progress: 100 },
+        { title: "Education Studies", institution: "UNISA", status: "Completed", progress: 100 },
+        { title: "Psychology", institution: "UFS", status: "In Progress", progress: 20 },
+        { title: "Supply Chain Management", institution: "STADIO", status: "Completed", progress: 100 }
+      ];
+      return (
+        <div className="pt-20 md:ml-64 p-4 content-container">
+          <h1 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)]">Your Profile</h1>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Name: Ntokozo Dlomo</p>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Earned Credits: {earnedCredits}</p>
+          <p className="text-sm md:text-base text-gray-600 mb-2">Eligible for Transfer: Tshwane University of Technology Polokwane, Vhembe TVET College, UNISA, UCT, Wits</p>
+          <div className="mb-4">
+            <p className="font-semibold text-[var(--navy)] text-sm md:text-base">Credit Progress</p>
+            <div className="w-full h-4 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-full progress-bar" style={{ '--progress': `${progress}%` }}></div>
+            </div>
+            <p className="text-sm md:text-base text-gray-600">{earnedCredits}/{totalCredits} credits earned</p>
+          </div>
+          <div className="mb-4">
+            <p className="font-semibold text-[var(--navy)] text-sm md:text-base mb-2">Enrolled Courses</p>
+            {enrolledCourses.map((course, index) => (
+              <div key={index} className="mb-2">
+                <p className="text-sm md:text-base text-[var(--navy)]">{course.title} ({course.institution})</p>
+                <p className="text-sm md:text-base text-gray-600">Status: {course.status}</p>
+                <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-[var(--teal)]" style={{ width: `${course.progress}%` }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button
+            onClick={() => setPage('home')}
+            className="btn-primary text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+            aria-label="Back to Home"
+          >
+            Back to Home
+          </button>
+        </div>
+      );
+    }
+    // Settings page component
+    function SettingsPage({ setPage }) {
+      return (
+        <div className="pt-20 md:ml-64 p-4 content-container">
+          <h1 className="text-xl md:text-2xl font-bold mb-4 text-[var(--navy)]">Settings</h1>
+          <div className="mb-4">
+            <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base">Language</label>
+            <select className="border p-2 rounded w-full text-sm md:text-base" aria-label="Select language">
+              <option>English</option>
+              <option>Afrikaans</option>
+              <option>isiZulu</option>
+            </select>
+          </div>
+          <div className="mb-4">
+            <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base">Accessibility</label>
+            <label className="flex items-center text-gray-600 text-sm md:text-base">
+              <input type="checkbox" className="mr-2" aria-label="Enable high contrast mode" /> High Contrast Mode
+            </label>
+          </div>
+          <div className="mb-4">
+            <label className="block mb-2 font-semibold text-[var(--navy)] text-sm md:text-base">Notifications</label>
+            <label className="flex items-center text-gray-600 text-sm md:text-base">
+              <input type="checkbox" className="mr-2" aria-label="Enable email notifications" /> Receive email notifications
+            </label>
+          </div>
+          <button
+            onClick={() => setPage('home')}
+            className="btn-primary text-[var(--white)] px-4 py-2 rounded text-sm md:text-base"
+            aria-label="Back to Home"
+          >
+            Back to Home
+          </button>
+        </div>
+      );
+    }
+    // Bottom navigation for mobile
+    function BottomNav({ setPage, setShowDonate }) {
+      return (
+        <div className="bottom-nav fixed bottom-0 w-full bg-[var(--navy)] text-[var(--white)] flex justify-around py-2 md:hidden">
+          <button onClick={() => setPage('home')} className="flex flex-col items-center" aria-label="Home">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2L2 7h16l-8-5zM2 7v10h16V7H2z" /></svg>
+            <span className="text-xs">Home</span>
+          </button>
+          <button onClick={() => setPage('courses')} className="flex flex-col items-center" aria-label="Courses">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 4h16v12H2V4zm2 2v8h12V6H4z" /></svg>
+            <span className="text-xs">Courses</span>
+          </button>
+          <button onClick={() => setPage('profile')} className="flex flex-col items-center" aria-label="Profile">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 10a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 6h16c0-4-4-6-8-6z" /></svg>
+            <span className="text-xs">Profile</span>
+          </button>
+          <button onClick={() => setPage('settings')} className="flex flex-col items-center" aria-label="Settings">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 8a2 2 0 100 4 2 2 0 000-4zm0 6a4 4 0 110-8 4 4 0 010 8z" /></svg>
+            <span className="text-xs">Settings</span>
+          </button>
+          <button onClick={() => setShowDonate(true)} className="flex flex-col items-center" aria-label="Donate">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 0112zm-1-6h2v4H9v-4zm0-2h2v2H9V8z" /></svg>
+            <span className="text-xs">Donate</span>
+          </button>
+        </div>
+      );
+    }
+    // Main App component
+    function App() {
+      const [page, setPage] = React.useState('login');
+      const [showDonate, setShowDonate] = React.useState(false);
+      const [showEnroll, setShowEnroll] = React.useState(false);
+      const [showDownload, setShowDownload] = React.useState(false);
+      const [selectedCourse, setSelectedCourse] = React.useState(null);
+      return (
+        <div className="min-h-screen bg-[var(--white)]">
+          {page !== 'login' && <Navbar setPage={setPage} setShowDonate={setShowDonate} />}
+          {page !== 'login' && <BottomNav setPage={setPage} setShowDonate={setShowDonate} />}
+          {page === 'login' && <LoginPage setPage={setPage} />}
+          {page === 'home' && <HomePage setPage={setPage} />}
+          {page === 'courses' && <CourseCatalog setPage={setPage} />}
+          {page.startsWith('course-') && <CourseDetail courseId={page} setPage={setPage} setShowEnroll={setShowEnroll} setSelectedCourse={setSelectedCourse} />}
+          {page.startsWith('lab-') && <LabScheduler courseId={page} setPage={setPage} />}
+          {page === 'profile' && <ProfilePage setPage={setPage} />}
+          {page === 'settings' && <SettingsPage setPage={setPage} />}
+          {showDonate && <DonatePopup setShowDonate={setShowDonate} />}
+          {showEnroll && selectedCourse && <EnrollPopup course={selectedCourse} setShowEnroll={setShowEnroll} />}
+          {showDownload && <DownloadPopup setShowDownload={setShowDownload} />}
+        </div>
+      );
+    }
+    // Render the app
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
